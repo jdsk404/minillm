@@ -1,0 +1,24 @@
+name: Build NWA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Installer la toolchain ARM
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-none-eabi libnewlib-arm-none-eabi make
+      - name: Compiler
+        run: |
+          git clone https://github.com/numworks/epsilon-sample-app-c tpl
+          cp src/main.c src/kb.h tpl/src/
+          cd tpl
+          make clean && make build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: minillm-nwa
+          path: tpl/output/app.nwa
